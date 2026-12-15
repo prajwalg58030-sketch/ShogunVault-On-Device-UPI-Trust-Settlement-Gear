@@ -379,10 +379,5 @@ For technical clarity, ShogunVault:
 
 ---
 
-## License
-
-License details will be added when the project's distribution and intellectual-property strategy are finalized.
-
----
 
 **ShogunVault — Trust the evidence. Verify the credit.**
