@@ -55,7 +55,7 @@ Small merchants frequently encounter:
 
 - Fake payment screenshots.
 - Replayed transaction receipts.
-- Payments stuck in a Processing state.
+- Payments stuck in a `Processing` state.
 - Delayed recipient-side bank notifications.
 - Checkout delays while waiting for confirmation.
 
@@ -69,11 +69,11 @@ ShogunVault addresses the handset-side verification gap without claiming to repl
 
 ShogunVault separates three security questions instead of treating every payment-related artifact as proof of successful settlement.
 
-| Security Plane | Core Question | Verification Mechanism | Output |
+| **Security Plane** | **Core Question** | **Verification Mechanism** | **Output** |
 |---|---|---|---|
-| Fraud Risk Detection | Is the user potentially being manipulated before authorization? | Call-state context, supported payment-intent inspection, behavioral signals, local scam-pattern matching | Amber/Red Risk Advisory |
-| Payment Evidence Verification | Is the presented receipt structurally consistent and non-replayed? | ROI OCR, pHash, typed reference normalization, duplicate detection | Blue: Evidence Consistent — Awaiting Bank Credit |
-| Settlement Confirmation | Has the recipient received a matching bank-credit notification? | Recipient-side bank notification matching | Green: Bank Credit Confirmed |
+| **Fraud Risk Detection** | Is the user potentially being manipulated before authorization? | Call-state context, supported payment-intent inspection, behavioral signals, local scam-pattern matching | **Amber/Red:** Risk Advisory |
+| **Payment Evidence Verification** | Is the presented receipt structurally consistent and non-replayed? | ROI OCR, pHash, typed reference normalization, duplicate detection | **Blue:** Evidence Consistent — Awaiting Bank Credit |
+| **Settlement Confirmation** | Has the recipient received a matching bank-credit notification? | Recipient-side bank notification matching | **Green:** Bank Credit Confirmed |
 
 ### Plane 1 — Fraud Risk Detection
 
@@ -98,7 +98,7 @@ A non-blocking warning interface provides a risk advisory without claiming unive
 Components:
 
 - Region-of-Interest OCR.
-- 64-bit perceptual hashing (pHash).
+- 64-bit perceptual hashing (`pHash`).
 - Typed transaction-reference classification.
 - Composite duplicate detection.
 - Amount and timestamp consistency checks.
@@ -116,7 +116,9 @@ A consistent receipt is not represented as proof of successful settlement.
 
 The matching engine evaluates:
 
-`Composite_Ref_Key + CREDIT + Exact_Amount + Time_Window`
+```text
+Composite_Ref_Key + CREDIT + Exact_Amount + Time_Window
+```
 
 A matching recipient-side bank notification can trigger:
 
@@ -134,9 +136,9 @@ ShogunVault is designed around a lightweight native processing engine and event-
 
 Potential integration points include:
 
-- TelephonyManager call-state callbacks.
+- `TelephonyManager` call-state callbacks.
 - Supported screen-sharing indicators.
-- Explicit ACTION_SEND receipt-sharing intents.
+- Explicit `ACTION_SEND` receipt-sharing intents.
 - Available payment-intent information.
 - Permitted bank notification and message evidence.
 
@@ -146,13 +148,13 @@ The implementation respects Android permission boundaries and does not assume un
 
 The proposed native engine uses compact data structures to minimize routine processing overhead.
 
-| Component | Purpose |
+| **Component** | **Purpose** |
 |---|---|
-| Double-Array Trie + Aho-Corasick | Multilingual scam-pattern matching |
-| 64-bit Bitset Ego-Graph | Detecting combinations of caller, payee, and transaction context |
-| Counting Cuckoo Filter | Efficient duplicate and replay detection |
-| Five-State DFA | Managing transaction verification states |
-| Quantized GBDT | Evaluating behavioral risk signals |
+| **Double-Array Trie + Aho-Corasick** | Multilingual scam-pattern matching |
+| **64-bit Bitset Ego-Graph** | Detecting combinations of caller, payee, and transaction context |
+| **Counting Cuckoo Filter** | Efficient duplicate and replay detection |
+| **Five-State DFA** | Managing transaction verification states |
+| **Quantized GBDT** | Evaluating behavioral risk signals |
 
 ### Transaction State Machine
 
@@ -175,21 +177,17 @@ The state machine maintains separate fraud-risk and settlement-verification outc
 
 ### Layer 3 — Receipt OCR and Cryptographic Evidence
 
-**Receipt Verification**
-
+#### Receipt Verification
 - Crops relevant receipt regions.
 - Extracts amount, reference, and timestamp.
 - Uses perceptual hashing to identify previously encountered layouts.
 - Applies on-demand LiteRT INT8 OCR for unfamiliar artifacts.
 - Releases temporary vision buffers after processing.
 
-**Bilateral Offline Verification**
-
+#### Bilateral Offline Verification
 Two ShogunVault-enabled devices may exchange signed payment evidence using QR micro-tokens or acoustic transmission.
 
-An Android Keystore-backed ECDSA key can sign a structured evidence payload.
-
-This proves possession of the enrolled signing key and integrity of the signed payload. It does not independently prove that a bank account was debited or credited.
+An Android Keystore-backed ECDSA key can sign a structured evidence payload. This proves possession of the enrolled signing key and integrity of the signed payload. It does not independently prove that a bank account was debited or credited.
 
 ### Layer 4 — Merchant Interface, Voice and Haptics
 
@@ -200,7 +198,7 @@ ShogunVault aims to provide hardware-free merchant notifications through:
 - Distinct haptic warning patterns.
 - Non-blocking floating warning interface.
 - Instant mute and stop controls.
-- Soundbox + Shield, Fraud-Only, and Haptics-Only presets.
+- `Soundbox + Shield`, `Fraud-Only`, and `Haptics-Only` presets.
 
 Merchant credit announcements are reserved for the settlement-confirmation plane.
 
@@ -227,16 +225,16 @@ The previous valid version remains available if an update is interrupted or fail
 
 ShogunVault focuses on threats that can be meaningfully observed or assessed on the handset.
 
-| Threat Category | Intended Coverage |
+| **Threat Category** | **Intended Coverage** |
 |---|---|
-| Collect-request manipulation | Local risk advisory where transaction context is observable |
-| Malicious outbound QR codes | QR and payee-information inspection where accessible |
-| Lookalike payee handles | Local identifier and pattern checks |
-| E-mandate manipulation | Supported mandate-intent inspection |
-| Fake payment screenshots | OCR and artifact consistency checks |
-| Replayed receipts | Composite reference and duplicate detection |
-| Active-call social engineering | Context-based risk assessment |
-| Screen-sharing-assisted scams | Supported observable indicators |
+| **Collect-request manipulation** | Local risk advisory where transaction context is observable |
+| **Malicious outbound QR codes** | QR and payee-information inspection where accessible |
+| **Lookalike payee handles** | Local identifier and pattern checks |
+| **E-mandate manipulation** | Supported mandate-intent inspection |
+| **Fake payment screenshots** | OCR and artifact consistency checks |
+| **Replayed receipts** | Composite reference and duplicate detection |
+| **Active-call social engineering** | Context-based risk assessment |
+| **Screen-sharing-assisted scams** | Supported observable indicators |
 
 ### Outside the Handset Boundary
 
@@ -264,7 +262,7 @@ ShogunVault complements existing payment infrastructure rather than replacing ba
 - Treat notification-based settlement matching as evidence with defined trust limitations.
 - Never represent a payer-generated signature as proof of recipient bank credit.
 
-See [SECURITY.md](SECURITY.md) for security reporting and [docs/threat-model.md](docs/threat-model.md) for the detailed threat model.
+See `SECURITY.md` for security reporting and `docs/threat-model.md` for the detailed threat model.
 
 ---
 
@@ -272,19 +270,19 @@ See [SECURITY.md](SECURITY.md) for security reporting and [docs/threat-model.md]
 
 ShogunVault is being developed incrementally. Proposed architecture components should not be confused with completed or validated functionality.
 
-| Component | Status |
+| **Component** | **Status** |
 |---|---|
-| Three-plane security architecture | Designed |
-| Transaction state machine | Specified |
-| Typed reference normalization | Prototype pending |
-| Receipt OCR and pHash | Prototype pending |
-| Settlement matching engine | Prototype pending |
-| C++20 native engine | Development |
-| Android warning interface | Planned |
-| Vernacular TTS and haptics | Planned |
-| Bilateral offline QR verification | Planned |
-| Ed25519 signed update mechanism | Planned |
-| Device-level performance validation | Pending |
+| **Three-plane security architecture** | Designed |
+| **Transaction state machine** | Specified |
+| **Typed reference normalization** | Prototype pending |
+| **Receipt OCR and pHash** | Prototype pending |
+| **Settlement matching engine** | Prototype pending |
+| **C++20 native engine** | Development |
+| **Android warning interface** | Planned |
+| **Vernacular TTS and haptics** | Planned |
+| **Bilateral offline QR verification** | Planned |
+| **Ed25519 signed update mechanism** | Planned |
+| **Device-level performance validation** | Pending |
 
 Status should be updated as working implementations and test results become available.
 
@@ -292,18 +290,16 @@ Status should be updated as working implementations and test results become avai
 
 ## 9. Testing and Benchmarking
 
-Performance is an important design objective, particularly for entry-level Android devices.
+Performance is an important design objective, particularly for entry-level Android devices. The following are engineering targets, not independently validated performance claims:
 
-The following are engineering targets, not independently validated performance claims:
-
-| Metric | Design Target |
+| **Metric** | **Design Target** |
 |---|---|
-| Routine native risk evaluation | Low-millisecond execution |
-| Idle memory usage | Minimal background footprint |
-| Receipt verification | On-demand OCR |
-| Duplicate detection | Constant-time average lookup |
-| Update integrity | Ed25519 signature verification |
-| Battery impact | Event-driven processing without continuous polling |
+| **Routine native risk evaluation** | Low-millisecond execution |
+| **Idle memory usage** | Minimal background footprint |
+| **Receipt verification** | On-demand OCR |
+| **Duplicate detection** | Constant-time average lookup |
+| **Update integrity** | Ed25519 signature verification |
+| **Battery impact** | Event-driven processing without continuous polling |
 
 Actual measurements will be documented with device specifications, test conditions, sample sizes, and benchmark results.
 
@@ -315,41 +311,37 @@ The proposed 60-second demonstration illustrates the distinction between fraud r
 
 ### Act 1 — Outbound Risk Advisory
 
-A simulated active-call scenario is combined with a suspicious payment request.
-
-ShogunVault displays a risk warning before the user proceeds with authorization, where supported integration permits.
+A simulated active-call scenario is combined with a suspicious payment request. ShogunVault displays a risk warning before the user proceeds with authorization, where supported integration permits.
 
 ### Act 2 — Evidence Versus Settlement
 
 Three scenarios are demonstrated:
 
 1. A doctored payment screenshot triggers a suspicious-evidence warning.
-2. A structurally consistent pending receipt receives the blue Awaiting Bank Credit status.
-3. A matching simulated recipient-bank credit notification upgrades the transaction to green.
+2. A structurally consistent pending receipt receives the blue **Awaiting Bank Credit** status.
+3. A matching simulated recipient-bank credit notification upgrades the transaction to **Green**.
 
 ### Act 3 — Signed Threat Update
 
-A locally generated, Ed25519-signed threat-pattern update is verified and applied through the update mechanism.
+A locally generated, Ed25519-signed threat-pattern update is verified and applied through the update mechanism. The demonstration also displays available device performance measurements.
 
-The demonstration also displays available device performance measurements.
-
-**Note:** Simulated bank notifications and transaction events are clearly identified as test fixtures, not real bank integrations.
+> **Note:** Simulated bank notifications and transaction events are clearly identified as test fixtures, not real bank integrations.
 
 ---
 
 ## 11. Roadmap
 
-- [ ] Implement transaction-reference normalization.
-- [ ] Build the composite duplicate-detection module.
-- [ ] Implement the native C++20 state machine.
-- [ ] Develop the receipt OCR verification prototype.
-- [ ] Build the settlement-matching simulator.
-- [ ] Implement the Android warning interface.
-- [ ] Add vernacular voice and haptic presets.
-- [ ] Implement offline signed evidence exchange.
-- [ ] Add Ed25519 update verification.
-- [ ] Test on entry-level Android hardware.
-- [ ] Publish reproducible performance benchmarks.
+- Implement transaction-reference normalization.
+- Build the composite duplicate-detection module.
+- Implement the native C++20 state machine.
+- Develop the receipt OCR verification prototype.
+- Build the settlement-matching simulator.
+- Implement the Android warning interface.
+- Add vernacular voice and haptic presets.
+- Implement offline signed evidence exchange.
+- Add Ed25519 update verification.
+- Test on entry-level Android hardware.
+- Publish reproducible performance benchmarks.
 
 ---
 
@@ -369,15 +361,12 @@ For technical clarity, ShogunVault:
 
 ## 13. Project Information
 
-**Project:** ShogunVault  
-**Domain:** FinTech / Digital Payment Security  
-**Platform:** Android  
-**Native Technology:** C++20  
-**On-Device Intelligence:** Trie-based matching, bitset graphs, quantized models, OCR  
-**Security:** Android Keystore, ECDSA-P256, Ed25519  
-**Primary Focus:** UPI fraud-risk awareness, receipt verification, and merchant settlement evidence.
-
----
-
+- **Project:** ShogunVault
+- **Domain:** FinTech / Digital Payment Security
+- **Platform:** Android
+- **Native Technology:** C++20
+- **On-Device Intelligence:** Trie-based matching, bitset graphs, quantized models, OCR
+- **Security:** Android Keystore, ECDSA-P256, Ed25519
+- **Primary Focus:** UPI fraud-risk awareness, receipt verification, and merchant settlement evidence.
 
 **ShogunVault — Trust the evidence. Verify the credit.**
